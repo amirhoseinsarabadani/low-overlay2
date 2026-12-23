@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="MIT"
+clientSideOnly=true
+
+[[mods]]
+modId="lowoverlay"
+version="1.0.0"
+displayName="Low Overlay"
+displayTest="IGNORE_ALL_VERSION"
+description="Lowers the fire overlay, shield and totem so they block less of the screen."
+
+[[dependencies.lowoverlay]]
+modId="forge"
+mandatory=true
+versionRange="[52,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.lowoverlay]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="CLIENT"

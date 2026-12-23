@@ -1,0 +1,53 @@
+name: Build mods
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '1.16.5'
+            java: |
+              8
+              17
+            gradle: '8.8'
+          - { mc: '1.19.2', java: '17', gradle: '8.8' }
+          - { mc: '1.20.1', java: '17', gradle: '9.5.0' }
+          - { mc: '1.21.1', java: '21', gradle: '9.5.0' }
+          - { mc: '26.2', java: '25', gradle: '9.5.0' }
+          - { mc: '26.3', java: '25', gradle: '9.7.1' }
+    name: Forge ${{ matrix.mc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find project folder
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -oq "$z" -d _unzipped; done
+          file=$(find . -type f -path "*forge-${{ matrix.mc }}/build.gradle" | head -n1)
+          if [ -z "$file" ]; then
+            echo "::error::forge-${{ matrix.mc }} not found. Upload LowOverlay.zip to the repository."
+            find . -maxdepth 3 -not -path "./.git/*"
+            exit 1
+          fi
+          echo "PROJECT=$(dirname "$file")" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle }}
+      - run: gradle build --stacktrace
+        working-directory: ${{ env.PROJECT }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lowoverlay-${{ matrix.mc }}
+          if-no-files-found: error
+          path: |
+            ${{ env.PROJECT }}/build/libs/*.jar
+            !${{ env.PROJECT }}/build/libs/*unobfuscated*.jar
